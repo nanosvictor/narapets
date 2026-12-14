@@ -69,6 +69,14 @@ GROUP BY c.nome_canal, p.categoria, g.media_geral;
 
 
 
+
+
+
+
+
+
+
+
 -- Há compras que fogem do padrão? Quem faz, em quais categorias, e isso representa risco,
 -- oportunidade ou apenas um tipo de cliente diferente?
 
@@ -100,6 +108,25 @@ GROUP BY cc.tipo_cliente, p.categoria;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- O comportamento de compra e a experiência do cliente são previsíveis em todos os canais, ou
 -- algum deles é mais instável que os outros?
 # previsibilidade + dado temporal
@@ -109,7 +136,9 @@ SELECT
 	YEAR(v.data_venda) AS ano,
     MONTHNAME(v.data_venda) AS mes,
     c.nome_canal AS canal,
-    AVG(v.valor_total) AS total
+    COUNT(v.valor_total) AS qntd_vendas,
+    AVG(v.valor_total) AS ticket_medio,
+    AVG(v.nota_avaliacao) AS avaliacao
 FROM vendas v
 JOIN canal c ON c.id_canal = v.id_canal
 WHERE MONTH(v.data_venda) = 1
@@ -118,14 +147,32 @@ ORDER BY MONTH(v.data_venda);
 
 
 SELECT 
-	MONTHNAME(v.data_venda) AS ano,
+	MONTHNAME(v.data_venda) AS mes,
     c.nome_canal AS canal,
-    AVG(v.valor_total) AS total
+    COUNT(v.valor_total) AS qntd_vendas,
+    AVG(v.valor_total) AS ticket_medio,
+    AVG(v.nota_avaliacao) AS avaliacao    
 FROM vendas v
 JOIN canal c ON c.id_canal = v.id_canal
 WHERE YEAR(v.data_venda) = 2025
 GROUP BY MONTHNAME(v.data_venda), c.nome_canal
 ORDER BY MONTH(v.data_venda);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -196,7 +243,53 @@ ORDER BY faixa_prazo DESC, faixa_desconto DESC;
 # cada cenário acumula um volume grande, facilitando a leitura
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- Olhando cada período contra o mesmo período do ano anterior, onde a NaraPet está de fato
 -- crescendo e onde está perdendo espaço, mesmo que o total pareça saudável?
 #
 
+SELECT 
+	MONTHNAME(v.data_venda) AS mes,
+    c.nome_canal AS canal,
+    COUNT(v.valor_total) AS qntd_vendas,
+    AVG(v.valor_total) AS ticket_medio,
+    AVG(v.nota_avaliacao) AS avaliacao    
+FROM vendas v
+JOIN canal c ON c.id_canal = v.id_canal
+WHERE YEAR(v.data_venda) = 2025
+GROUP BY MONTHNAME(v.data_venda), c.nome_canal
+ORDER BY MONTH(v.data_venda);
+
+SELECT 
+	MONTHNAME(v.data_venda) AS mes,
+    c.nome_canal AS canal,
+    COUNT(v.valor_total) AS qntd_vendas,
+    AVG(v.valor_total) AS ticket_medio,
+    AVG(v.nota_avaliacao) AS avaliacao    
+FROM vendas v
+JOIN canal c ON c.id_canal = v.id_canal
+WHERE YEAR(v.data_venda) = 2024
+GROUP BY MONTHNAME(v.data_venda), c.nome_canal
+ORDER BY MONTH(v.data_venda);
